@@ -128,6 +128,53 @@ public class SecretsProviderRegistrarTests {
 	}
 
 	[Fact]
+	public void Register_DisabledInstance_IsSkipped() {
+		var configuration = new ConfigurationManager();
+		configuration.AddInMemoryCollection([
+			new("Secrets:Instances:one:Endpoint", "https://one"),
+			new("Secrets:Instances:two:Endpoint", "https://two"),
+			new("Secrets:Instances:two:Enabled", "false"),
+		]);
+		var settings = configuration.GetSection("Secrets").Get<TestSecretsSettings>()!;
+
+		new TestSecretsRegistrar().Register(settings, new ServiceCollection(), configuration);
+
+		configuration["Shared"].Should().Be("https://one");
+	}
+
+	[Fact]
+	public void Register_DisabledInstance_IsNotValidated() {
+		var settings = new TestSecretsSettings {
+			Instances = {
+				["one"] = CreateInstance("https://one"),
+				["same"] = CreateInstance("https://one", enabled: false),
+				["blank"] = CreateInstance("", enabled: false),
+			}
+		};
+
+		var act = () => new TestSecretsRegistrar().Register(settings, new ServiceCollection(), new ConfigurationBuilder());
+
+		act.Should().NotThrow();
+	}
+
+	[Fact]
+	public void Register_OnlyDisabledInstances_RegistersNothing() {
+		var services = new ServiceCollection();
+		var builder = new ConfigurationBuilder();
+		var settings = new TestSecretsSettings { Instances = { ["vault"] = CreateInstance("https://one", enabled: false) } };
+
+		new TestSecretsRegistrar().Register(settings, services, builder);
+
+		services.Should().BeEmpty();
+		builder.Sources.Should().BeEmpty();
+	}
+
+	[Fact]
+	public void Instance_IsEnabledByDefault() {
+		new SecretsProviderInstanceSettings().Enabled.Should().BeTrue();
+	}
+
+	[Fact]
 	public void Register_NoInstances_RegistersNothing() {
 		var services = new ServiceCollection();
 
@@ -136,8 +183,9 @@ public class SecretsProviderRegistrarTests {
 		services.Should().BeEmpty();
 	}
 
-	private static SecretsProviderInstanceSettings CreateInstance(string endpoint) => new() {
+	private static SecretsProviderInstanceSettings CreateInstance(string endpoint, bool enabled = true) => new() {
 		Endpoint = endpoint,
+		Enabled = enabled,
 	};
 
 }

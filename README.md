@@ -4,7 +4,7 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/Cirreum.SecretsProvider.svg?style=flat-square&labelColor=1F1F1F&color=003D8F)](https://www.nuget.org/packages/Cirreum.SecretsProvider/)
 [![GitHub Release](https://img.shields.io/github/v/release/cirreum/Cirreum.SecretsProvider?style=flat-square&labelColor=1F1F1F&color=FF3B2E)](https://github.com/cirreum/Cirreum.SecretsProvider/releases)
 [![License](https://img.shields.io/badge/license-MIT-F2F2F2?style=flat-square&labelColor=1F1F1F)](https://github.com/cirreum/Cirreum.SecretsProvider/blob/main/LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-10.0-003D8F?style=flat-square&labelColor=1F1F1F)](https://dotnet.microsoft.com/)
+[![.NET](https://img.shields.io/badge/.NET-11.0-003D8F?style=flat-square&labelColor=1F1F1F)](https://dotnet.microsoft.com/)
 
 **Secrets provider abstractions and registration patterns for the Cirreum Framework**
 
@@ -90,6 +90,16 @@ public class MyInstanceSettings : SecretsProviderInstanceSettings
 var providerSettings = configuration.GetSection("MySecretsProvider").Get<MyProviderSettings>();
 var myProvider = new MySecretsProvider();
 myProvider.Register(providerSettings, services, configurationBuilder);
+```
+
+### Turning an instance off
+
+Set `Enabled` to `false` to skip an instance, for example in `appsettings.Development.json` to start without access to the vault. Instances are enabled by default. A skipped instance is not validated, and its secrets are missing from the configuration.
+
+```json
+"Instances": {
+  "default": { "Enabled": false }
+}
 ```
 
 ### Which value wins

@@ -34,7 +34,7 @@ public abstract class SecretsProviderRegistrar<TSettings, TInstanceSettings>
 	public abstract string[] ActivitySourceNames { get; }
 
 	/// <summary>
-	/// Registers all of the provider's configured service implementations with the configuration manager.
+	/// Registers all of the provider's enabled instances with the configuration manager.
 	/// </summary>
 	/// <param name="providerSettings">An instance of the provider-specific settings populated from application settings.</param>
 	/// <param name="services">The DI container's service collection where other services will be registered.</param>
@@ -65,11 +65,17 @@ public abstract class SecretsProviderRegistrar<TSettings, TInstanceSettings>
 			return;
 		}
 
+		var registered = false;
 		foreach (var (key, settings) in providerSettings.Instances) {
+			if (settings is { Enabled: false }) {
+				continue;
+			}
+
 			this.RegisterInstance(key, settings, services, builder);
+			registered = true;
 		}
 
-		if (providerSettings.Tracing && this.ActivitySourceNames is not null && this.ActivitySourceNames.Length > 0) {
+		if (registered && providerSettings.Tracing && this.ActivitySourceNames is not null && this.ActivitySourceNames.Length > 0) {
 			services.AddOpenTelemetry()
 				.WithTracing(traceBuilder => traceBuilder.AddSource(this.ActivitySourceNames));
 		}
@@ -96,7 +102,7 @@ public abstract class SecretsProviderRegistrar<TSettings, TInstanceSettings>
 	///     <description>Adds the instance to the configuration</description>
 	///   </item>
 	/// </list>
-	/// This method is called by <see cref="Register"/> for each configured instance, but can also be used
+	/// This method is called by <see cref="Register"/> for each enabled instance, but can also be used
 	/// independently to register single instances when needed.
 	/// </remarks>
 	public virtual void RegisterInstance(

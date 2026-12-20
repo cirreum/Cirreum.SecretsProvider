@@ -14,6 +14,15 @@ public class SecretsProviderInstanceSettings
 	: IProviderInstanceSettings {
 
 	/// <summary>
+	/// Gets or sets a value indicating whether this instance is enabled.
+	/// When <see langword="false"/>, the instance is skipped during registration.
+	/// </summary>
+	/// <value>
+	/// The default value is <see langword="true"/>.
+	/// </value>
+	public bool Enabled { get; set; } = true;
+
+	/// <summary>
 	/// Gets or sets an Id associated with the provider, if required.
 	/// </summary>
 	public string? Identifier { get; set; }

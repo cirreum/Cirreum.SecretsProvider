@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking
+
+- Targets `net11.0` only. `net10.0` applications stay on 1.x. See [MIGRATION-v2.md](MIGRATION-v2.md).
+
+### Added
+
+- `Enabled` on `SecretsProviderInstanceSettings`, `true` by default. An instance with `false` is skipped, so that an
+  application can start without access to that vault.
+
+### Changed
+
+- References `Cirreum.Providers` 2.0.0-preview.1, and no longer references `Microsoft.Extensions.Hosting.Abstractions`
+  directly.
+
 ## [1.1.6] - 2026-12-20
 
 ### Fixed
