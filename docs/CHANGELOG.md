@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The error for a missing endpoint names the instance.
+- The documentation:
+  - the sample provider in the README did not compile;
+  - it now says which value wins when two instances, or a secret and another setting, have the same key;
+  - `RegisterInstance` does not configure health checks.
+
 ## [1.1.5] - 2026-12-14
 
 ### Updated

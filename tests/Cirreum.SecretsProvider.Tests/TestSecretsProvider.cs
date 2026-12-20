@@ -16,11 +16,19 @@ internal sealed class TestSecretsRegistrar : SecretsProviderRegistrar<TestSecret
 
 	public override string ProviderName => "TestSecrets";
 
-	public override string[] ActivitySourceNames => [];
+	public override string[] ActivitySourceNames => ["TestSecrets"];
 
+	public override void ValidateSettings(SecretsProviderInstanceSettings settings) {
+		if (settings.Identifier == "invalid") {
+			throw new InvalidOperationException("Invalid identifier.");
+		}
+	}
+
+	// Every instance supplies the same secret, with its endpoint as the value.
 	public override void AddSecretsProviderInstance(
 		IConfigurationBuilder builder,
 		SecretsProviderInstanceSettings providerSettings) {
+		builder.AddInMemoryCollection([new("Shared", providerSettings.Endpoint)]);
 	}
 
 }

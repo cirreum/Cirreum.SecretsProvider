@@ -90,10 +90,10 @@ public abstract class SecretsProviderRegistrar<TSettings, TInstanceSettings>
 	///     <description>Validates the instance-specific settings</description>
 	///   </item>
 	///   <item>
-	///     <description>Registers the instance's services with appropriate DI lifetimes</description>
+	///     <description>Refuses an instance key or endpoint that is already registered</description>
 	///   </item>
 	///   <item>
-	///     <description>Configures instance-specific dependencies and health checks</description>
+	///     <description>Adds the instance to the configuration</description>
 	///   </item>
 	/// </list>
 	/// This method is called by <see cref="Register"/> for each configured instance, but can also be used
@@ -125,7 +125,7 @@ public abstract class SecretsProviderRegistrar<TSettings, TInstanceSettings>
 			settings.ParseEndPoint();
 		} else {
 			// Must have a configured endpoint
-			throw new InvalidOperationException($"Missing required endpoint.");
+			throw new InvalidOperationException($"The 'Endpoint' is missing for service instance '{key}'");
 		}
 
 		// Validate Endpoint regardless of provider specific validation

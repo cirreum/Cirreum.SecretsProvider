@@ -53,7 +53,6 @@ Flexible configuration models that support provider-specific settings while main
 // Implement a custom secrets provider
 public class MySecretsProvider : SecretsProviderRegistrar<MyProviderSettings, MyInstanceSettings>
 {
-    public override ProviderType ProviderType => ProviderType.Secrets;
     public override string ProviderName => "MySecretsProvider";
     public override string[] ActivitySourceNames => ["MySecretsProvider"];
 
@@ -92,6 +91,12 @@ var providerSettings = configuration.GetSection("MySecretsProvider").Get<MyProvi
 var myProvider = new MySecretsProvider();
 myProvider.Register(providerSettings, services, configurationBuilder);
 ```
+
+### Which value wins
+
+A provider adds its secrets to the configuration when it is registered, so a secret overrides the same key from a source added earlier, such as `appsettings.json` or an environment variable.
+
+When two instances supply the same secret, the instance whose name sorts last wins. The order in the file does not matter.
 
 ### Architecture
 

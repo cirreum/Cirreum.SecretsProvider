@@ -25,6 +25,10 @@ public abstract class SecretsProviderSettings<TInstanceSettings>
 	/// <summary>
 	/// Collection of Provider instance settings
 	/// </summary>
+	/// <remarks>
+	/// When two instances supply the same secret, the last one registered wins. Settings bound from
+	/// configuration are in the order of their names, not in the order of the file.
+	/// </remarks>
 	public Dictionary<string, TInstanceSettings> Instances { get; set; } = [];
 
 }

@@ -33,3 +33,13 @@ upgrade, a coordinated multi-repo rollout).
   filed only at the top surfaces after every rung it depends on has already shipped.
 
 ## Queued
+
+### Let an instance be disabled
+
+- **SemVer:** Major
+- **Trigger:** the .NET 11 branch (2.0). Proposed.
+- **Noted:** 2026-12-20
+
+An environment such as `appsettings.Development.json` can change an instance but not remove it, so an application cannot
+start without access to the vault. Add `Enabled` to `SecretsProviderInstanceSettings`. It has to be `true` by default,
+or the instances of existing applications would silently stop loading.

@@ -3,6 +3,7 @@ namespace Cirreum.SecretsProvider.Tests;
 using Cirreum.SecretsProvider.Configuration;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using OpenTelemetry.Trace;
 
 /// <summary>
 /// Unit tests for the secrets provider registrar's collection-scoped registration
@@ -60,6 +61,79 @@ public class SecretsProviderRegistrarTests {
 			.RegisterInstance("secondary", CreateInstance("https://shared.vault.example"), new ServiceCollection(), new ConfigurationBuilder());
 
 		act.Should().NotThrow();
+	}
+
+	[Theory]
+	[InlineData("")]
+	[InlineData("   ")]
+	public void RegisterInstance_MissingEndpoint_NamesTheInstance(string endpoint) {
+		var act = () => new TestSecretsRegistrar()
+			.RegisterInstance("vault", CreateInstance(endpoint), new ServiceCollection(), new ConfigurationBuilder());
+
+		act.Should().Throw<InvalidOperationException>()
+			.WithMessage("*Endpoint*vault*");
+	}
+
+	[Fact]
+	public void RegisterInstance_InvalidSettings_AddsNoSecrets() {
+		var builder = new ConfigurationBuilder();
+		var settings = CreateInstance("https://one.vault.example");
+		settings.Identifier = "invalid";
+
+		var act = () => new TestSecretsRegistrar()
+			.RegisterInstance("vault", settings, new ServiceCollection(), builder);
+
+		act.Should().Throw<InvalidOperationException>();
+		builder.Sources.Should().BeEmpty();
+	}
+
+	[Fact]
+	public void Register_InstancesBoundFromConfiguration_LastNameWins() {
+		var configuration = new ConfigurationManager();
+		configuration.AddInMemoryCollection([
+			new("Secrets:Instances:zeta:Endpoint", "https://zeta"),
+			new("Secrets:Instances:alpha:Endpoint", "https://alpha"),
+		]);
+		var settings = configuration.GetSection("Secrets").Get<TestSecretsSettings>()!;
+
+		new TestSecretsRegistrar().Register(settings, new ServiceCollection(), configuration);
+
+		configuration["Shared"].Should().Be("https://zeta");
+	}
+
+	[Fact]
+	public void Register_SecretOverridesAnEarlierValue() {
+		var configuration = new ConfigurationManager();
+		configuration.AddInMemoryCollection([new("Shared", "from the environment")]);
+		var settings = new TestSecretsSettings { Instances = { ["vault"] = CreateInstance("https://one") } };
+
+		new TestSecretsRegistrar().Register(settings, new ServiceCollection(), configuration);
+
+		configuration["Shared"].Should().Be("https://one");
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void Register_AddsTracingOnlyWhenEnabled(bool tracing) {
+		var services = new ServiceCollection();
+		var settings = new TestSecretsSettings {
+			Tracing = tracing,
+			Instances = { ["vault"] = CreateInstance("https://one") },
+		};
+
+		new TestSecretsRegistrar().Register(settings, services, new ConfigurationBuilder());
+
+		services.Any(d => d.ServiceType == typeof(TracerProvider)).Should().Be(tracing);
+	}
+
+	[Fact]
+	public void Register_NoInstances_RegistersNothing() {
+		var services = new ServiceCollection();
+
+		new TestSecretsRegistrar().Register(new TestSecretsSettings(), services, new ConfigurationBuilder());
+
+		services.Should().BeEmpty();
 	}
 
 	private static SecretsProviderInstanceSettings CreateInstance(string endpoint) => new() {
